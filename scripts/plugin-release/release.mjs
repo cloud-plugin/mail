@@ -191,13 +191,13 @@ async function main() {
     validateSDKDependencies(pkg.dependencies);
     validateDockerfile(await readFile('Dockerfile', 'utf8'));
     if (command === 'preflight') {
-      validatePreflight({ manifest, tag: process.env.GITHUB_REF_NAME, sourceSHA: process.env.GITHUB_SHA,
+      validatePreflight({ manifest, tag: process.env.RELEASE_TAG ?? process.env.GITHUB_REF_NAME, sourceSHA: process.env.GITHUB_SHA,
         trust: { registry: process.env.PLUGIN_REGISTRY_URL, key: strictJSON(process.env.PLUGIN_REGISTRY_PUBLIC_JWK ?? 'null') } });
     }
     console.log('Native Rust authoring manifest and independent locked package valid');
   } else if (command === 'finalize') {
     const input = strictJSON(await readFile('manifest.json', 'utf8'));
-    const release = finalizeManifest(input, { image: process.env.IMAGE_REPOSITORY + '@' + process.env.IMAGE_DIGEST, tag: process.env.GITHUB_REF_NAME, sourceSHA: process.env.GITHUB_SHA });
+    const release = finalizeManifest(input, { image: process.env.IMAGE_REPOSITORY + '@' + process.env.IMAGE_DIGEST, tag: process.env.RELEASE_TAG ?? process.env.GITHUB_REF_NAME, sourceSHA: process.env.GITHUB_SHA });
     await mkdir(directory, { recursive: true });
     for (const name of [release.lock.manifestFile, release.lock.descriptorFile]) await writeFile(resolve(directory, name), release.raw, { flag: 'wx' });
     await writeFile(resolve(directory, 'release-lock.json'), JSON.stringify(release.lock) + '\n', { flag: 'wx' });
